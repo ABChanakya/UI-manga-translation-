@@ -366,7 +366,7 @@ const CharactersDialog: React.FC<{ series: string; onClose: () => void }> = ({ s
 };
 
 /** Already one click away wherever the sidebar is on screen. */
-const IN_SIDEBAR = new Set(['library', 'queue', 'board', 'reader', 'settings']);
+const IN_SIDEBAR = new Set(['library', 'queue', 'board', 'glossary', 'reader', 'settings']);
 
 export const ToolWheel: React.FC = () => {
   const navigate = useNavigate();
@@ -421,8 +421,10 @@ export const ToolWheel: React.FC = () => {
     </li>
   );
 
+  // Over the page editor it stays dark in both modes, like the editor itself.
   return (
-    <div ref={root} className={cn('fixed bottom-5 z-40', location.pathname.startsWith('/review/') ? 'right-[23.5rem]' : 'right-5')}>
+    <div ref={root} data-theme={location.pathname.startsWith('/review/') ? 'dark' : undefined}
+      className={cn('fixed bottom-5 z-40 text-on-surface', location.pathname.startsWith('/review/') ? 'right-[23.5rem]' : 'right-5')}>
       {open && (
         <div role="menu" aria-label="Tools" className="absolute bottom-14 right-0 max-h-[80vh] w-64 overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-900 p-2 shadow-2xl">
           {pageTools.length > 0 && (

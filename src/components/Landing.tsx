@@ -365,7 +365,7 @@ export const Landing: React.FC = () => {
   useEffect(() => { document.title = 'Utsushi Manga · Manga in English, lettered like the real thing'; }, []);
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <a href="#how" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-black">
+      <a href="#how" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-zinc-950">
         Skip to how it works
       </a>
       <Header />

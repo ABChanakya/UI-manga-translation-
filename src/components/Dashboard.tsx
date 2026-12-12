@@ -85,7 +85,7 @@ const WaitingForYou: React.FC<{ projects: Project[] }> = ({ projects }) => {
             <li key={chapter.id} className="flex gap-4 rounded-md border-2 border-white bg-zinc-900 p-4 shadow-[5px_5px_0_var(--color-primary)]">
               <div className="w-16 shrink-0"><Cover title={project.title} url={project.cover} /></div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <p className="truncate text-xs text-zinc-400">{project.title}</p>
+                <Link to={`/project/${project.id}`} className="self-start max-w-full truncate text-xs text-zinc-400 hover:text-white hover:underline">{project.title}</Link>
                 <h3 className="text-base font-semibold text-white">Chapter {chapter.number}</h3>
                 <p className="text-xs text-zinc-400">{done} of {chapter.bubbles} lines checked</p>
                 <Progress done={done} total={chapter.bubbles} label={`Lines checked in ${project.title}, chapter ${chapter.number}`} />

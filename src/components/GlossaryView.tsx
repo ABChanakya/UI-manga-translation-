@@ -146,7 +146,7 @@ export const GlossaryView: React.FC = () => {
   }
 
   return (
-    <main className="flex-1 px-8 py-8 bg-black min-h-screen text-white font-sans ml-64 overflow-y-auto select-none">
+    <main className="flex-1 px-8 py-8 bg-surface-container-lowest min-h-screen text-white font-sans overflow-y-auto select-none">
       
       <PageHeader
         title="Glossary"
@@ -243,7 +243,7 @@ export const GlossaryView: React.FC = () => {
                   className={cn(
                     "px-2.5 py-1 border rounded-xs transition-colors hover:text-white",
                     activeTab === tab 
-                      ? "bg-white text-black border-white"
+                      ? "bg-white text-zinc-950 border-white"
                       : "bg-zinc-950 text-zinc-500 border-zinc-900 hover:border-zinc-800"
                   )}
                 >
