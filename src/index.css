@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Oswald:wght@300;400;500;600;700&family=Bangers&family=Kalam:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700&text=%E5%86%99%E3%81%97&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -6,9 +7,10 @@
   --font-condensed: "Oswald", sans-serif;
   --font-manga: "Bangers", cursive;
   --font-hand: "Kalam", cursive;
+  --font-jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   
   /* YOMU Saturated Crimson Brand Palette */
-  --color-primary: #e8283c;
+  --color-primary: #d61f33; /* was #e8283c: white text on it now passes 4.5:1 */
   --color-primary-container: #91101e;
   --color-on-primary: #ffffff;
   --color-on-primary-container: #ffffff;
@@ -32,7 +34,8 @@
   --color-surface-container-highest: #27272a;
   
   --color-on-surface: #fafafa;
-  --color-on-surface-variant: #a1a1aa;
+  --color-on-surface-variant: #b4b4bd;
+  --color-zinc-500: #8e8e98; /* hint grey, lifted to pass 4.5:1 */
   
   --color-outline: #3f3f46;
   --color-outline-variant: #27272a;
@@ -42,10 +45,103 @@
   --color-on-error: #fee2e2;
 }
 
+/* Light and dark mode. <html data-theme> picks one (src/lib/theme.ts); a screen that shows manga art
+   at work, such as the page editor, sets data-theme="dark" on its own root to stay dark. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-white: #ffffff;
+  --color-zinc-50: oklch(98.5% 0 none);
+  --color-zinc-100: oklch(96.7% 0.001 286.375);
+  --color-zinc-200: oklch(92% 0.004 286.32);
+  --color-zinc-300: oklch(87.1% 0.006 286.286);
+  --color-zinc-400: oklch(70.5% 0.015 286.067);
+  --color-zinc-500: #8e8e98;
+  --color-zinc-600: oklch(44.2% 0.017 285.786);
+  --color-zinc-700: oklch(37% 0.013 285.805);
+  --color-zinc-800: oklch(27.4% 0.006 286.033);
+  --color-zinc-900: oklch(21% 0.006 285.885);
+  --color-zinc-950: oklch(14.1% 0.005 285.823);
+  --color-red-100: oklch(93.6% 0.032 17.717);
+  --color-red-200: oklch(88.5% 0.062 18.334);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-amber-100: oklch(96.2% 0.059 95.617);
+  --color-amber-200: oklch(92.4% 0.12 95.746);
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-amber-400: oklch(82.8% 0.189 84.429);
+  --color-emerald-100: oklch(95% 0.052 163.051);
+  --color-emerald-300: oklch(84.5% 0.143 164.978);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-sky-200: oklch(90.1% 0.058 230.902);
+  --color-sky-300: oklch(82.8% 0.111 230.318);
+  --color-primary: #d61f33;
+  --color-secondary: #f05465;
+  --color-surface: #09090b;
+  --color-surface-dim: #050506;
+  --color-surface-bright: #18181b;
+  --color-surface-container-lowest: #020202;
+  --color-surface-container-low: #09090b;
+  --color-surface-container: #0f0f13;
+  --color-surface-container-high: #1c1c21;
+  --color-surface-container-highest: #27272a;
+  --color-on-surface: #fafafa;
+  --color-on-surface-variant: #a1a1aa;
+  --color-outline: #3f3f46;
+  --color-outline-variant: #27272a;
+  --color-error: #ef4444;
+  --color-error-container: #450a0a;
+  --color-on-error: #fee2e2;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --color-white: #17171a;
+  --color-zinc-50: #0f0f11;
+  --color-zinc-100: #1d1d21;
+  --color-zinc-200: #26262b;
+  --color-zinc-300: #36363d;
+  --color-zinc-400: #45454d;
+  --color-zinc-500: #5f5f68;
+  --color-zinc-600: #8c8c94;
+  --color-zinc-700: #cfccc3;
+  --color-zinc-800: #e2dfd7;
+  --color-zinc-900: #ffffff;
+  --color-zinc-950: #f5f4f0;
+  --color-red-100: #7f1d1d;
+  --color-red-200: #8f1d1d;
+  --color-red-300: #b91c1c;
+  --color-red-400: #b91c1c;
+  --color-amber-100: #6b2e00;
+  --color-amber-200: #7a3400;
+  --color-amber-300: #8a3c00;
+  --color-amber-400: #8a3c00;
+  --color-emerald-100: #0f5130;
+  --color-emerald-300: #14653a;
+  --color-emerald-400: #14653a;
+  --color-sky-200: #1e3a8a;
+  --color-sky-300: #1e40af;
+  --color-primary: #c41a2e;
+  --color-secondary: #b8172a;
+  --color-surface: #ecebe6;
+  --color-surface-dim: #e4e2db;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ecebe6;
+  --color-surface-container-low: #f5f4f0;
+  --color-surface-container: #ffffff;
+  --color-surface-container-high: #f5f4f0;
+  --color-surface-container-highest: #ffffff;
+  --color-on-surface: #17171a;
+  --color-on-surface-variant: #45454d;
+  --color-outline: #cfccc3;
+  --color-outline-variant: #e2dfd7;
+  --color-error: #b91c1c;
+  --color-error-container: #fee2e2;
+  --color-on-error: #7f1d1d;
+}
+
 @layer base {
   body {
     @apply bg-surface-container-lowest text-on-surface antialiased;
-    background-image: radial-gradient(rgba(232, 40, 60, 0.03) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(232 40 60 / 0.05) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 }

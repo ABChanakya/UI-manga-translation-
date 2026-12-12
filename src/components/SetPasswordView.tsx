@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
 import { useStore } from '../lib/store';
+import { Logo } from './ui';
 
 const MIN_LENGTH = 10;
 const FIELD = 'mt-2 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-white outline-none focus:border-primary focus:ring-1 focus:ring-primary';
@@ -41,7 +42,7 @@ export const SetPasswordView: React.FC = () => {
     <main className="min-h-screen w-full flex items-center justify-center bg-surface-container-lowest px-5">
       {token ? (
         <form onSubmit={submit} className="w-full max-w-sm" aria-labelledby="set-title">
-          <p className="text-2xl font-black tracking-tight text-white">UTSUSHI<span className="text-primary">.</span></p>
+          <p className="text-2xl font-black tracking-tight text-white"><Logo size="lg" /></p>
           <h1 id="set-title" className="mt-8 text-lg font-bold text-white">Set your password</h1>
           <p className="mt-1 text-sm text-zinc-400">At least {MIN_LENGTH} characters. You'll be signed in afterwards.</p>
 
@@ -56,7 +57,7 @@ export const SetPasswordView: React.FC = () => {
           {error && <p role="alert" className="mt-4 text-sm text-red-400">{error}</p>}
 
           <button type="submit" disabled={busy}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60">
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-semibold text-on-primary transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60">
             <KeyRound size={16} aria-hidden="true" />
             {busy ? 'Saving…' : 'Save password'}
           </button>

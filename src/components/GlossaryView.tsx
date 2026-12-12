@@ -158,14 +158,14 @@ export const GlossaryView: React.FC = () => {
         
         {/* Left pane: Add and configure glossaries */}
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <div className="bg-[#090909] border border-neutral-900 p-6 rounded-sm">
-            <h3 className="text-xs font-semibold text-[#e8283c] mb-5 ">
+          <div className="bg-zinc-950 border border-zinc-900 p-6 rounded-sm">
+            <h3 className="text-xs font-semibold text-primary mb-5 ">
               Add a term
             </h3>
 
             <div className="space-y-4 text-xs font-sans">
               <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                <label className="text-xs font-semibold text-zinc-500 block mb-1.5">
                   Source Japanese (Kanji / Kana)
                 </label>
                 <input 
@@ -173,12 +173,12 @@ export const GlossaryView: React.FC = () => {
                   value={newJp}
                   onChange={(e) => setNewJp(e.target.value)}
                   placeholder="e.g. 覇王"
-                  className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs outline-none focus:border-[#e8283c] transition-colors "
+                  className="w-full bg-zinc-950 border border-zinc-900 text-white placeholder:text-zinc-700 px-3 py-2 rounded-xs outline-none focus:border-primary transition-colors "
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                <label className="text-xs font-semibold text-zinc-500 block mb-1.5">
                   Target English Translation
                 </label>
                 <input 
@@ -186,18 +186,18 @@ export const GlossaryView: React.FC = () => {
                   value={newEn}
                   onChange={(e) => setNewEn(e.target.value)}
                   placeholder="e.g. Sovereign King"
-                  className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs outline-none focus:border-[#e8283c] transition-colors"
+                  className="w-full bg-zinc-950 border border-zinc-900 text-white placeholder:text-zinc-700 px-3 py-2 rounded-xs outline-none focus:border-primary transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                <label className="text-xs font-semibold text-zinc-500 block mb-1.5">
                   Glossary Category
                 </label>
                 <select 
                   value={newType}
                   onChange={(e) => setNewType(e.target.value as any)}
-                  className="w-full bg-[#030303] border border-neutral-900 text-neutral-300 px-3 py-2 text-xs font-bold rounded-xs outline-none"
+                  className="w-full bg-zinc-950 border border-zinc-900 text-zinc-300 px-3 py-2 text-xs font-bold rounded-xs outline-none"
                 >
                   <option value="character">Character Name (人名)</option>
                   <option value="location">Location / Domain (地名)</option>
@@ -209,20 +209,20 @@ export const GlossaryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                <label className="text-xs font-semibold text-zinc-500 block mb-1.5">
                   Notes for the translator
                 </label>
                 <textarea 
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="e.g. Prompt TranslateGemma to maintain solemn tone. Do not translate as simple warrior."
-                  className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs h-20 outline-none focus:border-[#e8283c] transition-colors resize-none"
+                  className="w-full bg-zinc-950 border border-zinc-900 text-white placeholder:text-zinc-700 px-3 py-2 rounded-xs h-20 outline-none focus:border-primary transition-colors resize-none"
                 />
               </div>
 
               <button
                 onClick={handleCreateTerm}
-                className="w-full bg-[#e8283c] hover:bg-[#91101e] text-white py-2.5 font-semibold rounded-xs transition-colors shadow-lg text-xs"
+                className="w-full bg-primary hover:bg-primary-container text-on-primary py-2.5 font-semibold rounded-xs transition-colors shadow-lg text-xs"
               >
                 Add term
               </button>
@@ -233,7 +233,7 @@ export const GlossaryView: React.FC = () => {
         {/* Right pane: Interactive search table */}
         <div className="col-span-12 lg:col-span-8 space-y-6">
           
-          <div className="flex justify-between items-center border-b border-neutral-900 pb-3 ">
+          <div className="flex justify-between items-center border-b border-zinc-900 pb-3 ">
             {/* Filter tags tab row */}
             <div className="flex gap-1.5 text-xs font-semibold ">
               {(['ALL', 'CHARACTERS', 'LOCATIONS', 'TERMS', 'HONORIFICS'] as const).map(tab => (
@@ -244,7 +244,7 @@ export const GlossaryView: React.FC = () => {
                     "px-2.5 py-1 border rounded-xs transition-colors hover:text-white",
                     activeTab === tab 
                       ? "bg-white text-black border-white"
-                      : "bg-[#0b0b0b] text-neutral-500 border-neutral-900 hover:border-neutral-800"
+                      : "bg-zinc-950 text-zinc-500 border-zinc-900 hover:border-zinc-800"
                   )}
                 >
                   {tab}
@@ -254,13 +254,13 @@ export const GlossaryView: React.FC = () => {
 
             {/* Quick search input */}
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-600" size={11} />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-600" size={11} />
               <input 
                 type="text"
                 value={searchQuery}
                 placeholder="Search dictionaries..."
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-[#0f0f0f] border border-neutral-900 text-xs text-white placeholder:text-neutral-700 px-7 py-1.5 w-48 rounded-xs outline-none focus:border-[#e8283c]"
+                className="bg-zinc-950 border border-zinc-900 text-xs text-white placeholder:text-zinc-700 px-7 py-1.5 w-48 rounded-xs outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -272,12 +272,12 @@ export const GlossaryView: React.FC = () => {
                   <motion.div
                     key={term.id}
                     layoutId={term.id}
-                    className="bg-[#090909] border border-neutral-950 p-4 rounded-xs hover:border-neutral-900 hover:bg-[#0d0d0d] transition-colors flex items-center justify-between group"
+                    className="bg-zinc-950 border border-zinc-950 p-4 rounded-xs hover:border-zinc-900 hover:bg-zinc-950 transition-colors flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-6">
                       {/* Character profile code indicator design block */}
-                      <div className="w-10 h-10 bg-[#040404] border border-neutral-900 flex flex-col items-center justify-center text-xs shrink-0 font-semibold text-neutral-500">
-                        <span className="text-[#e8283c] font-semibold">{term.jp.substring(0,2)}</span>
+                      <div className="w-10 h-10 bg-zinc-950 border border-zinc-900 flex flex-col items-center justify-center text-xs shrink-0 font-semibold text-zinc-500">
+                        <span className="text-primary font-semibold">{term.jp.substring(0,2)}</span>
                         <span className="text-xs text-[#555] font-bold">{term.type.substring(0,3)}</span>
                       </div>
 
@@ -285,12 +285,12 @@ export const GlossaryView: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <h4 className="text-sm font-semibold text-white">{term.jp}</h4>
                           <span className="text-zinc-600 text-xs">➔</span>
-                          <h4 className="text-sm font-semibold text-white group-hover:text-[#e8283c] transition-colors">{term.en}</h4>
-                          <span className="text-xs font-bold text-neutral-600 bg-neutral-950 px-1.5 py-0.5 border border-neutral-900 ">
+                          <h4 className="text-sm font-semibold text-white group-hover:text-primary transition-colors">{term.en}</h4>
+                          <span className="text-xs font-bold text-zinc-600 bg-zinc-950 px-1.5 py-0.5 border border-zinc-900 ">
                             {term.category}
                           </span>
                         </div>
-                        <p className="text-xs text-neutral-500 font-sans leading-relaxed">
+                        <p className="text-xs text-zinc-500 font-sans leading-relaxed">
                           {term.notes}
                         </p>
                       </div>
@@ -304,8 +304,8 @@ export const GlossaryView: React.FC = () => {
                       <button 
                         onClick={(e) => handleToggleLock(term.id, e)}
                         className={cn(
-                          "p-1.5 border hover:bg-[#e8283c]/10 rounded-xs transition-colors",
-                          term.locked ? "border-[#e8283c]/30 text-[#e8283c]" : "border-neutral-900 text-neutral-600 hover:text-white"
+                          "p-1.5 border hover:bg-primary/10 rounded-xs transition-colors",
+                          term.locked ? "border-primary/30 text-primary" : "border-zinc-900 text-zinc-600 hover:text-white"
                         )}
                         title={term.locked ? "Enforced/Locked noun map" : "Click to enforce locked noun map"}
                       >
@@ -314,7 +314,7 @@ export const GlossaryView: React.FC = () => {
 
                       <button 
                         onClick={(e) => handleDelete(term.id, e)}
-                        className="p-1.5 border border-neutral-900 text-neutral-600 hover:text-[#e8283c] hover:bg-[#e8283c]/10 hover:border-[#e8283c]/20 rounded-xs transition-colors opacity-0 group-hover:opacity-100"
+                        className="p-1.5 border border-zinc-900 text-zinc-600 hover:text-primary hover:bg-primary/10 hover:border-primary/20 rounded-xs transition-colors opacity-0 group-hover:opacity-100"
                         title="Delete term"
                       >
                         <Trash2 size={12} />

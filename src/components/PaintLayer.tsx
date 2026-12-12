@@ -295,7 +295,7 @@ export const PaintLayer: React.FC<{
         className="fixed bottom-4 left-4 z-30 flex max-w-[min(34rem,calc(100vw-30rem))] flex-wrap items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900/95 px-2 py-1.5 text-sm shadow-xl">
         {TOOLS.map(({ id, label, hint, icon: Icon }) => (
           <button key={id} type="button" aria-label={label} aria-pressed={tool === id} title={hint} onClick={() => setTool(id)}
-            className={cn('rounded-md p-2', tool === id ? 'bg-primary text-white' : 'text-zinc-300 hover:bg-zinc-800')}>
+            className={cn('rounded-md p-2', tool === id ? 'bg-primary text-on-primary' : 'text-zinc-300 hover:bg-zinc-800')}>
             <Icon size={16} aria-hidden="true" />
           </button>
         ))}

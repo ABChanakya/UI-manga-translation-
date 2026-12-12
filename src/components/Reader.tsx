@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Columns2, Rows3, Search } from 'lucide
 import { api, type ChapterToRead, type PublicChapter, type SeriesCard } from '../lib/api';
 import { useStore } from '../lib/store';
 import { LettersOverlay, fontsFor } from './LettersOverlay';
-import { Cover } from './ui';
+import { Cover, Logo } from './ui';
 import type { PageLetters } from '../lib/api';
 
 const STUDIO_ROLES = ['translator', 'editor', 'admin'];
@@ -44,11 +44,11 @@ const Failed: React.FC<{ retry: () => void }> = ({ retry }) => (
 export const ReaderLayout: React.FC = () => {
   const account = useStore((s) => s.account);
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0b] text-zinc-100">
-      <header className="sticky top-0 z-30 border-b border-zinc-900 bg-[#0a0a0b]/95 backdrop-blur">
+    <div className="min-h-screen w-full bg-zinc-950 text-zinc-100">
+      <header className="sticky top-0 z-30 border-b border-zinc-900 bg-zinc-950/95 backdrop-blur">
         <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4" aria-label="Main">
           <Link to="/reader" className="text-xl font-black tracking-tight text-white">
-            UTSUSHI<span className="text-primary">.</span>
+            <Logo />
           </Link>
           {account ? (
             STUDIO_ROLES.includes(account.role) && (
@@ -127,7 +127,7 @@ export const ReaderSeries: React.FC = () => {
           )}
           {first && (
             <Link to={`${seriesPath(series)}/${first.chapter_num}`}
-              className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:brightness-110">
+              className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:brightness-110">
               <BookOpen size={15} aria-hidden="true" /> Start reading
             </Link>
           )}

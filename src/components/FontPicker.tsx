@@ -136,12 +136,12 @@ export const FontPicker: React.FC<Props> = (props) => {
     <div className="flex items-center gap-1">
       <button type="button" aria-label="Bold" aria-pressed={!!props.bold} title="Bold"
         onClick={() => props.onStyle({ bold: !props.bold })}
-        className={cn('rounded p-1.5', props.bold ? 'bg-primary text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white')}>
+        className={cn('rounded p-1.5', props.bold ? 'bg-primary text-on-primary' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white')}>
         <Bold size={14} aria-hidden="true" />
       </button>
       <button type="button" aria-label="Italic" aria-pressed={!!props.italic} title="Italic"
         onClick={() => props.onStyle({ italic: !props.italic })}
-        className={cn('rounded p-1.5', props.italic ? 'bg-primary text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white')}>
+        className={cn('rounded p-1.5', props.italic ? 'bg-primary text-on-primary' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white')}>
         <Italic size={14} aria-hidden="true" />
       </button>
     </div>

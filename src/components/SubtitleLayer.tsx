@@ -120,7 +120,7 @@ export const SubtitleLayer: React.FC<{
         onPointerUp={onUp}
         onPointerCancel={() => setDrag(null)}
       >
-        <span className="absolute -left-0.5 -top-5 whitespace-nowrap rounded-sm bg-emerald-600 px-1 text-[11px] font-semibold leading-4 text-white">
+        <span className="absolute -left-0.5 -top-5 whitespace-nowrap rounded-sm bg-emerald-600 px-1 text-[11px] font-semibold leading-4 text-on-primary">
           English{shape.rotation ? ` · ${Math.round(shape.rotation)}°` : ''}
         </span>
         {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
