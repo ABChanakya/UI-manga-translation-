@@ -37,9 +37,9 @@ export const ToastContainer: React.FC = () => {
             >
               <Icon size={18} className="shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h4 className="text-xs font-black uppercase tracking-widest text-on-surface">{toast.message}</h4>
+                <h4 className="text-xs font-semibold text-on-surface">{toast.message}</h4>
                 {toast.description && (
-                  <p className="text-[10px] text-on-surface-variant mt-1 leading-tight">{toast.description}</p>
+                  <p className="text-xs text-on-surface-variant mt-1 leading-tight">{toast.description}</p>
                 )}
               </div>
               <button 

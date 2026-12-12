@@ -1,15 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Compass, Search, Plus, Trash2, Lock, Unlock, Eye, Sparkles, AlertCircle, Save } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { EmptyState, Page, PageHeader, buttonClass } from './ui';
+import { api, type GlossaryTermRaw } from '../lib/api';
+
+// Bidirectional mapping: backend category ↔ frontend type.
+const BACKEND_TO_FE: Record<string, GlossaryTerm['type']> = {
+  character: 'character',
+  place: 'location',
+  honorific: 'honorific',
+  attack: 'attack',
+  sfx: 'sfx',
+  misc: 'object',
+};
+const FE_TO_BACKEND: Record<GlossaryTerm['type'], string> = {
+  character: 'character',
+  location: 'place',
+  object: 'misc',
+  honorific: 'honorific',
+  attack: 'attack',
+  sfx: 'sfx',
+};
+
+function rawToTerm(r: GlossaryTermRaw): GlossaryTerm {
+  return {
+    id: String(r.id),
+    jp: r.source,
+    en: r.target,
+    type: BACKEND_TO_FE[r.category] || 'object',
+    category: r.category,
+    frequency: r.occurrences,
+    notes: r.notes || '',
+    locked: r.locked,
+  };
+}
 
 interface GlossaryTerm {
   id: string;
   jp: string;
   en: string;
-  type: 'character' | 'location' | 'object' | 'honorific';
+  type: 'character' | 'location' | 'object' | 'honorific' | 'attack' | 'sfx';
   category: string;
   frequency: number;
   notes: string;
@@ -17,68 +51,75 @@ interface GlossaryTerm {
 }
 
 export const GlossaryView: React.FC = () => {
-  const { addToast, activeTheme } = useStore();
+  const { addToast, activeProject } = useStore();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'ALL' | 'CHARACTERS' | 'LOCATIONS' | 'TERMS' | 'HONORIFICS'>('ALL');
-  
-  // High fidelity term-bank from Berserk Page 5 & 10 specs
-  const [terms, setTerms] = useState<GlossaryTerm[]>([
-    { id: '1', jp: 'ガッツ', en: 'Guts', type: 'character', category: 'Protagonist', frequency: 213, notes: 'Do not translate as "Gutz". Use contractions limit.', locked: true },
-    { jp: 'グリフィス', en: 'Griffith', type: 'character', id: '2', category: 'Antagonist', frequency: 184, notes: 'Leader of Band of Hawk. Voice prompt: cold, elevated.', locked: true },
-    { jp: 'キャスカ', en: 'Casca', type: 'character', id: '3', category: 'Ally', frequency: 88, notes: 'Keep tone protective/conflicted.', locked: true },
-    { jp: '鷹の団', en: 'Band of the Hawk', type: 'object', id: '4', category: 'Guild', frequency: 45, notes: 'Translate strictly as capital title.', locked: true },
-    { jp: 'ベヘリット', en: 'Behelit', type: 'object', id: '5', category: 'Relic', frequency: 32, notes: 'Often referred as egg of king.', locked: false },
-    { jp: '使徒', en: 'Apostle', type: 'character', id: '6', category: 'Monsters', frequency: 41, notes: 'Capitalized first-tier demons.', locked: true },
-    { jp: 'ゾッド', en: 'Zodd', type: 'character', id: '7', category: 'Apostle', frequency: 19, notes: 'Zodd the Immortal.', locked: false },
-    { jp: 'パック', en: 'Puck', type: 'character', id: '8', category: 'Elf', frequency: 28, notes: 'Use playful colloquial contractions.', locked: false },
-    { jp: '狂戦士の甲冑', en: 'Berserker Armor', type: 'object', id: '9', category: 'Relic', frequency: 14, notes: 'Trigger warning active-learning.', locked: true },
-    { jp: 'お前', en: 'You', type: 'honorific', id: '10', category: 'Slang', frequency: 142, notes: 'Map to direct aggressive language for warriors.', locked: false },
-    { jp: '様', en: 'Master / Lord', type: 'honorific', id: '11', category: 'Formal', frequency: 65, notes: 'Omit suffix JP; append stylized English rank.', locked: true },
-  ]);
+
+  const [terms, setTerms] = useState<GlossaryTerm[]>([]);
+
+  // Load terms for the active project from FastAPI.
+  useEffect(() => {
+    if (!activeProject) return;
+    api.listGlossary(activeProject.title)
+      .then((raw) => setTerms(raw.map(rawToTerm)))
+      .catch((e) => addToast('error', 'Glossary load failed', String(e)));
+  }, [activeProject, addToast]);
 
   const [newJp, setNewJp] = useState('');
   const [newEn, setNewEn] = useState('');
-  const [newType, setNewType] = useState<'character' | 'location' | 'object' | 'honorific'>('character');
+  const [newType, setNewType] = useState<GlossaryTerm['type']>('character');
   const [newNotes, setNewNotes] = useState('');
 
-  const handleCreateTerm = () => {
+  const handleCreateTerm = async () => {
     if (!newJp.trim() || !newEn.trim()) {
       addToast('error', 'Incomplete Fields', 'Japanese source and English mapping are required.');
       return;
     }
-
-    const t: GlossaryTerm = {
-      id: Math.random().toString(36).substring(2, 9),
-      jp: newJp,
-      en: newEn,
-      type: newType,
-      category: newType.toUpperCase(),
-      frequency: 1,
-      notes: newNotes || 'Added mapping rule.',
-      locked: false
-    };
-
-    setTerms([t, ...terms]);
-    setNewJp('');
-    setNewEn('');
-    setNewNotes('');
-    addToast('success', 'Term Registered', `"${t.en}" mapped and bound as active glossary filter.`);
-  };
-
-  const handleToggleLock = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setTerms(terms.map(t => t.id === id ? { ...t, locked: !t.locked } : t));
-    const item = terms.find(t => t.id === id);
-    if (item) {
-      addToast('info', item.locked ? 'Term Unlocked' : 'Term Locked', `Auto-inpaint override is ${item.locked ? 'released' : 'enforced'} for "${item.en}"`);
+    if (!activeProject) {
+      addToast('error', 'No active project', 'Open a project before adding glossary terms.');
+      return;
+    }
+    try {
+      const raw = await api.createGlossaryTerm(activeProject.title, {
+        source: newJp,
+        target: newEn,
+        category: FE_TO_BACKEND[newType],
+        locked: false,
+        notes: newNotes || undefined,
+      });
+      setTerms([rawToTerm(raw), ...terms]);
+      setNewJp('');
+      setNewEn('');
+      setNewNotes('');
+      addToast('success', 'Term added', `"${raw.target}" added.`);
+    } catch (e) {
+      addToast('error', 'Create failed', String(e));
     }
   };
 
-  const handleDelete = (id: string, e: React.MouseEvent) => {
+  const handleToggleLock = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setTerms(terms.filter(t => t.id !== id));
-    addToast('success', 'Term Purged', 'Term removed from series dictionary.');
+    const item = terms.find(t => t.id === id);
+    if (!item) return;
+    try {
+      const raw = await api.updateGlossaryTerm(id, { locked: !item.locked });
+      setTerms(terms.map(t => t.id === id ? rawToTerm(raw) : t));
+      addToast('info', item.locked ? 'Term Unlocked' : 'Term Locked', `"${item.en}"`);
+    } catch (err) {
+      addToast('error', 'Lock toggle failed', String(err));
+    }
+  };
+
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await api.deleteGlossaryTerm(id);
+      setTerms(terms.filter(t => t.id !== id));
+      addToast('success', 'Term Purged', 'Term removed.');
+    } catch (err) {
+      addToast('error', 'Delete failed', String(err));
+    }
   };
 
   const filteredTerms = terms.filter(t => {
@@ -96,48 +137,35 @@ export const GlossaryView: React.FC = () => {
     return true;
   });
 
-  return (
-    <main className="flex-1 pt-20 px-10 pb-16 bg-black min-h-screen text-white font-sans halftone-bg ml-64 overflow-y-auto select-none">
-      
-      {/* Sub Title Header */}
-      <div className="flex justify-between items-end mb-8 border-b border-neutral-900 pb-6">
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] font-mono font-black text-[#e8283c] mb-1.5">
-            <span>YOMU</span>
-            <span>&gt;</span>
-            <span className="text-neutral-400">Glossary Term Bank</span>
-          </div>
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-4xl font-black tracking-tighter uppercase">Series Term Bank</h1>
-            <span className="text-xs font-mono font-medium text-neutral-500">
-              {terms.length} terms locked • Auto-replace rules enabled • 98% scan matching
-            </span>
-          </div>
-        </motion.div>
+  if (!activeProject) {
+    return (
+      <Page>
+        <EmptyState title="Open a series first" action={<Link to="/" className={buttonClass()}>Go to library</Link>}>Each series has its own glossary.</EmptyState>
+      </Page>
+    );
+  }
 
-        <button 
-          onClick={() => navigate('/')}
-          className="bg-[#0f0f0f] border border-neutral-900 text-neutral-400 hover:text-white px-4 py-2 text-[10px] font-mono font-black uppercase tracking-widest rounded-xs transition-colors active:scale-97"
-        >
-          ← Back to Library
-        </button>
-      </div>
+  return (
+    <main className="flex-1 px-8 py-8 bg-black min-h-screen text-white font-sans ml-64 overflow-y-auto select-none">
+      
+      <PageHeader
+        title="Glossary"
+        subtitle={`${activeProject?.title ?? ''} · ${terms.length} ${terms.length === 1 ? 'term' : 'terms'}. These names are used in every translation.`}
+        back={activeProject && <Link to={`/project/${activeProject.id}`} className="hover:text-white">← {activeProject.title}</Link>}
+      />
 
       <div className="grid grid-cols-12 gap-8">
         
         {/* Left pane: Add and configure glossaries */}
         <div className="col-span-12 lg:col-span-4 space-y-6">
           <div className="bg-[#090909] border border-neutral-900 p-6 rounded-sm">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-[#e8283c] mb-5 font-mono">
-              ★ REGISTER TERM RULE
+            <h3 className="text-xs font-semibold text-[#e8283c] mb-5 ">
+              Add a term
             </h3>
 
             <div className="space-y-4 text-xs font-sans">
               <div>
-                <label className="text-[8px] font-mono font-black text-neutral-500 uppercase block mb-1.5">
+                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
                   Source Japanese (Kanji / Kana)
                 </label>
                 <input 
@@ -145,12 +173,12 @@ export const GlossaryView: React.FC = () => {
                   value={newJp}
                   onChange={(e) => setNewJp(e.target.value)}
                   placeholder="e.g. 覇王"
-                  className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs outline-none focus:border-[#e8283c] transition-colors font-mono"
+                  className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs outline-none focus:border-[#e8283c] transition-colors "
                 />
               </div>
 
               <div>
-                <label className="text-[8px] font-mono font-black text-neutral-500 uppercase block mb-1.5">
+                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
                   Target English Translation
                 </label>
                 <input 
@@ -163,59 +191,41 @@ export const GlossaryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[8px] font-mono font-black text-neutral-500 uppercase block mb-1.5">
+                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
                   Glossary Category
                 </label>
                 <select 
                   value={newType}
                   onChange={(e) => setNewType(e.target.value as any)}
-                  className="w-full bg-[#030303] border border-neutral-900 text-neutral-300 px-3 py-2 text-xs font-mono font-bold rounded-xs outline-none"
+                  className="w-full bg-[#030303] border border-neutral-900 text-neutral-300 px-3 py-2 text-xs font-bold rounded-xs outline-none"
                 >
                   <option value="character">Character Name (人名)</option>
                   <option value="location">Location / Domain (地名)</option>
                   <option value="object">Relic / Organization (固有名詞)</option>
                   <option value="honorific">Linguistic Honorific (敬語)</option>
+                  <option value="attack">Attack / Technique (技名)</option>
+                  <option value="sfx">Sound Effect / SFX (擬音)</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-[8px] font-mono font-black text-neutral-500 uppercase block mb-1.5">
-                  Style Constraints &amp; Model Commands
+                <label className="text-xs font-semibold text-neutral-500 block mb-1.5">
+                  Notes for the translator
                 </label>
                 <textarea 
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="e.g. Prompt Gemma translator to maintain solemn tone. Do not translate as simple warrior."
+                  placeholder="e.g. Prompt TranslateGemma to maintain solemn tone. Do not translate as simple warrior."
                   className="w-full bg-[#030303] border border-neutral-900 text-white placeholder:text-neutral-700 px-3 py-2 rounded-xs h-20 outline-none focus:border-[#e8283c] transition-colors resize-none"
                 />
               </div>
 
               <button
                 onClick={handleCreateTerm}
-                className="w-full bg-[#e8283c] hover:bg-[#91101e] text-white py-2.5 font-black uppercase tracking-widest rounded-xs transition-colors shadow-lg font-mono text-[9px]"
+                className="w-full bg-[#e8283c] hover:bg-[#91101e] text-white py-2.5 font-semibold rounded-xs transition-colors shadow-lg text-xs"
               >
-                + BIND REGISTER RULE
+                Add term
               </button>
-            </div>
-          </div>
-
-          {/* Quick Stats information */}
-          <div className="bg-[#090909] p-4 border border-neutral-900 font-mono text-[10px] text-neutral-400 space-y-2.5 rounded-xs selection:bg-[#e8283c]/15">
-            <div className="flex justify-between items-center text-neutral-500 border-b border-neutral-950 pb-1.5">
-              <span className="font-extrabold uppercase">DICTIONARY METRICS</span>
-              <Sparkles size={11} className="text-[#e8283c]" />
-            </div>
-            <div className="flex justify-between">
-              <span>ACTIVE COGNITIVE ENTITIES:</span>
-              <span className="text-white font-black">2.4K</span>
-            </div>
-            <div className="flex justify-between">
-              <span>CONFLICTS DETECTED:</span>
-              <span className="text-emerald-500 font-black">0 OK</span>
-            </div>
-            <div className="flex justify-between">
-              <span>AUTOREPLACE SESSIONS HIT:</span>
-              <span className="text-white font-black">1.1M words</span>
             </div>
           </div>
         </div>
@@ -223,9 +233,9 @@ export const GlossaryView: React.FC = () => {
         {/* Right pane: Interactive search table */}
         <div className="col-span-12 lg:col-span-8 space-y-6">
           
-          <div className="flex justify-between items-center border-b border-neutral-900 pb-3 font-mono">
+          <div className="flex justify-between items-center border-b border-neutral-900 pb-3 ">
             {/* Filter tags tab row */}
-            <div className="flex gap-1.5 text-[8px] font-black font-mono">
+            <div className="flex gap-1.5 text-xs font-semibold ">
               {(['ALL', 'CHARACTERS', 'LOCATIONS', 'TERMS', 'HONORIFICS'] as const).map(tab => (
                 <button
                   key={tab}
@@ -250,7 +260,7 @@ export const GlossaryView: React.FC = () => {
                 value={searchQuery}
                 placeholder="Search dictionaries..."
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-[#0f0f0f] border border-neutral-900 text-[10px] text-white placeholder:text-neutral-700 px-7 py-1.5 w-48 rounded-xs font-mono outline-none focus:border-[#e8283c]"
+                className="bg-[#0f0f0f] border border-neutral-900 text-xs text-white placeholder:text-neutral-700 px-7 py-1.5 w-48 rounded-xs outline-none focus:border-[#e8283c]"
               />
             </div>
           </div>
@@ -266,28 +276,28 @@ export const GlossaryView: React.FC = () => {
                   >
                     <div className="flex items-center gap-6">
                       {/* Character profile code indicator design block */}
-                      <div className="w-10 h-10 bg-[#040404] border border-neutral-900 flex flex-col items-center justify-center font-mono text-[9px] shrink-0 font-extrabold text-neutral-500">
-                        <span className="text-[#e8283c] font-black">{term.jp.substring(0,2)}</span>
-                        <span className="text-[7px] text-[#555] uppercase font-bold">{term.type.substring(0,3)}</span>
+                      <div className="w-10 h-10 bg-[#040404] border border-neutral-900 flex flex-col items-center justify-center text-xs shrink-0 font-semibold text-neutral-500">
+                        <span className="text-[#e8283c] font-semibold">{term.jp.substring(0,2)}</span>
+                        <span className="text-xs text-[#555] font-bold">{term.type.substring(0,3)}</span>
                       </div>
 
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-black text-white">{term.jp}</h4>
+                          <h4 className="text-sm font-semibold text-white">{term.jp}</h4>
                           <span className="text-zinc-600 text-xs">➔</span>
-                          <h4 className="text-sm font-black text-white group-hover:text-[#e8283c] transition-colors">{term.en}</h4>
-                          <span className="text-[8px] font-mono font-bold text-neutral-600 bg-neutral-950 px-1.5 py-0.5 border border-neutral-900 uppercase">
+                          <h4 className="text-sm font-semibold text-white group-hover:text-[#e8283c] transition-colors">{term.en}</h4>
+                          <span className="text-xs font-bold text-neutral-600 bg-neutral-950 px-1.5 py-0.5 border border-neutral-900 ">
                             {term.category}
                           </span>
                         </div>
-                        <p className="text-[10px] text-neutral-500 font-sans leading-relaxed">
+                        <p className="text-xs text-neutral-500 font-sans leading-relaxed">
                           {term.notes}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <span className="font-mono text-[9px] text-[#555] font-black">
+                      <span className="text-xs text-[#555] font-semibold">
                         Freq: {term.frequency}
                       </span>
                       
