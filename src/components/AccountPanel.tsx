@@ -4,8 +4,8 @@ import { api, type Account, type TeamMember } from '../lib/api';
 import { useStore } from '../lib/store';
 
 const ROLES: Account['role'][] = ['reader', 'translator', 'editor', 'admin'];
-const FIELD = 'mt-1.5 w-full rounded-md border border-neutral-800 bg-[#0a0a0a] px-3 py-2 text-sm text-white outline-none focus:border-[#e8283c]';
-const BUTTON = 'rounded-md bg-[#e8283c] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60';
+const FIELD = 'mt-1.5 w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-primary';
+const BUTTON = 'rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:brightness-110 disabled:opacity-60';
 
 const ChangePassword: React.FC = () => {
   const addToast = useStore((s) => s.addToast);
@@ -33,12 +33,12 @@ const ChangePassword: React.FC = () => {
   return (
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
       <div>
-        <label htmlFor="current-password" className="text-xs font-medium text-neutral-400">Current password</label>
+        <label htmlFor="current-password" className="text-xs font-medium text-zinc-400">Current password</label>
         <input id="current-password" type="password" required autoComplete="current-password" value={current}
           onChange={(e) => setCurrent(e.target.value)} className={FIELD} />
       </div>
       <div>
-        <label htmlFor="changed-password" className="text-xs font-medium text-neutral-400">New password (10+ characters)</label>
+        <label htmlFor="changed-password" className="text-xs font-medium text-zinc-400">New password (10+ characters)</label>
         <input id="changed-password" type="password" required minLength={10} autoComplete="new-password" value={next}
           onChange={(e) => setNext(e.target.value)} className={FIELD} />
       </div>
@@ -86,11 +86,11 @@ const Team: React.FC<{ me: Account }> = ({ me }) => {
     <div className="space-y-4">
       <form onSubmit={(e) => { e.preventDefault(); makeLink(email, role); }} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
         <div>
-          <label htmlFor="invite-email" className="text-xs font-medium text-neutral-400">Email</label>
+          <label htmlFor="invite-email" className="text-xs font-medium text-zinc-400">Email</label>
           <input id="invite-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={FIELD} />
         </div>
         <div>
-          <label htmlFor="invite-role" className="text-xs font-medium text-neutral-400">Role</label>
+          <label htmlFor="invite-role" className="text-xs font-medium text-zinc-400">Role</label>
           <select id="invite-role" value={role} onChange={(e) => setRole(e.target.value as Account['role'])} className={FIELD}>
             {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
           </select>
@@ -101,11 +101,11 @@ const Team: React.FC<{ me: Account }> = ({ me }) => {
       </form>
 
       {link && (
-        <div className="rounded-md border border-neutral-800 bg-[#0a0a0a] p-3">
-          <p className="text-xs text-neutral-400">Send this link. It works once and expires in 24 hours.</p>
+        <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
+          <p className="text-xs text-zinc-400">Send this link. It works once and expires in 24 hours.</p>
           <div className="mt-2 flex items-center gap-2">
             <code className="flex-1 truncate text-xs text-white">{link}</code>
-            <button type="button" aria-label="Copy link" className="p-1.5 text-neutral-400 hover:text-white"
+            <button type="button" aria-label="Copy link" className="p-1.5 text-zinc-400 hover:text-white"
               onClick={() => navigator.clipboard.writeText(link).then(() => addToast('success', 'Link copied'))}>
               <Copy size={14} aria-hidden="true" />
             </button>
@@ -116,17 +116,17 @@ const Team: React.FC<{ me: Account }> = ({ me }) => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-neutral-500">
+          <thead className="text-xs text-zinc-500">
             <tr><th className="py-2 pr-4 font-medium">Email</th><th className="py-2 pr-4 font-medium">Role</th><th className="py-2 pr-4 font-medium">Status</th><th className="py-2 font-medium"><span className="sr-only">Actions</span></th></tr>
           </thead>
           <tbody>
             {members.map((m) => (
-              <tr key={m.id} className="border-t border-neutral-900 text-neutral-300">
+              <tr key={m.id} className="border-t border-zinc-900 text-zinc-300">
                 <td className="py-2 pr-4">{m.email}</td>
                 <td className="py-2 pr-4">
                   {m.id === me.id ? m.role : (
                     <select aria-label={`Role for ${m.email}`} value={m.role} onChange={(e) => update(m.id, { role: e.target.value })}
-                      className="rounded border border-neutral-800 bg-[#0a0a0a] px-2 py-1 text-xs text-white">
+                      className="rounded border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-white">
                       {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
                   )}
@@ -135,8 +135,8 @@ const Team: React.FC<{ me: Account }> = ({ me }) => {
                 <td className="py-2 text-right text-xs">
                   {m.id !== me.id && (
                     <span className="flex justify-end gap-3">
-                      <button type="button" className="text-neutral-400 hover:text-white" onClick={() => makeLink(m.email || '', m.role)}>New password link</button>
-                      <button type="button" className="text-neutral-400 hover:text-white" onClick={() => update(m.id, { is_disabled: !m.is_disabled })}>
+                      <button type="button" className="text-zinc-400 hover:text-white" onClick={() => makeLink(m.email || '', m.role)}>New password link</button>
+                      <button type="button" className="text-zinc-400 hover:text-white" onClick={() => update(m.id, { is_disabled: !m.is_disabled })}>
                         {m.is_disabled ? 'Enable' : 'Disable'}
                       </button>
                     </span>
@@ -156,13 +156,13 @@ export const AccountPanel: React.FC = () => {
   if (!account) return null;
   return (
     <div className="space-y-6 mb-8">
-      <section aria-labelledby="account-heading" className="rounded-sm border border-neutral-900 bg-[#0d0d0d] p-5">
+      <section aria-labelledby="account-heading" className="rounded-sm border border-zinc-900 bg-zinc-950 p-5">
         <h2 id="account-heading" className="text-sm font-bold text-white">Your account</h2>
-        <p className="mt-1 mb-4 text-xs text-neutral-500">{account.email} · {account.role}</p>
+        <p className="mt-1 mb-4 text-xs text-zinc-500">{account.email} · {account.role}</p>
         <ChangePassword />
       </section>
       {account.role === 'admin' && (
-        <section aria-labelledby="team-heading" className="rounded-sm border border-neutral-900 bg-[#0d0d0d] p-5">
+        <section aria-labelledby="team-heading" className="rounded-sm border border-zinc-900 bg-zinc-950 p-5">
           <h2 id="team-heading" className="mb-4 text-sm font-bold text-white">Team</h2>
           <Team me={account} />
         </section>

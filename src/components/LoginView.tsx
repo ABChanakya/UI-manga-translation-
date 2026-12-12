@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useStore } from '../lib/store';
+import { Logo } from './ui';
 
 /** Only same-site paths: `next` comes from the URL, so it must not send people elsewhere. */
 function safeNext(next: string | null): string {
@@ -40,7 +41,7 @@ export const LoginView: React.FC = () => {
     <main className="min-h-screen w-full flex items-center justify-center bg-surface-container-lowest px-5">
       <form onSubmit={submit} className="w-full max-w-sm" aria-labelledby="login-title">
         <p className="text-2xl font-black tracking-tight text-white">
-          UTSUSHI<span className="text-primary">.</span>
+          <Logo size="lg" />
         </p>
         <h1 id="login-title" className="mt-8 text-lg font-bold text-white">Sign in</h1>
         <p className="mt-1 text-sm text-zinc-400">Use the account you were invited with.</p>
@@ -63,7 +64,7 @@ export const LoginView: React.FC = () => {
 
         <button
           type="submit" disabled={busy}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 font-semibold text-on-primary transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
         >
           <LogIn size={16} aria-hidden="true" />
           {busy ? 'Signing in…' : 'Sign in'}

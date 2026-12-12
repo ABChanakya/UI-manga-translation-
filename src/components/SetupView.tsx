@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Check, Download, Loader2 } from 'lucide-react';
 import { api, messageOf, type SetupStatus } from '../lib/api';
 import { UpdatesPanel } from './Updates';
+import { Logo } from './ui';
 
 const field = 'mt-2 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2.5 text-white outline-none focus:border-primary focus:ring-1 focus:ring-primary';
-const button = 'inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50';
+const button = 'inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:opacity-90 disabled:opacity-50';
 const quiet = 'inline-flex items-center gap-2 rounded-md border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-zinc-500 disabled:opacity-50';
 
 const PRESETS: { name: string; base_url: string; model: string; vision: boolean; note: string }[] = [
@@ -83,7 +84,7 @@ export const SetupView: React.FC = () => {
   const pullPercent = pull?.total ? Math.min(100, Math.round(pull.completed / pull.total * 100)) : 0;
   return (
     <main className="mx-auto w-full max-w-2xl px-5 py-12">
-      <p className="text-2xl font-black tracking-tight text-white">UTSUSHI<span className="text-primary">.</span></p>
+      <p className="text-2xl font-black tracking-tight text-white"><Logo size="lg" /></p>
       <h1 className="mt-6 text-xl font-bold text-white">{status.ready ? 'Setup' : 'Two things before the first page'}</h1>
       <p className="mt-1 text-sm text-zinc-400">Everything runs on this computer. Your pages never leave it, except the text sent to the translator you choose.</p>
       <p data-testid="rights-notice" className="mt-5 rounded-md border border-zinc-700 bg-zinc-900/60 p-4 text-sm text-zinc-300">

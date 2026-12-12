@@ -1,16 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { ArrowRight, Plus, Search } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/api';
-import type { Project } from '../types';
-import { Button, Cover, EmptyState, Loading, Page, PageHeader, fieldClass } from './ui';
+import type { Chapter, Project } from '../types';
+import { Button, Cover, EmptyState, Loading, Page, PageHeader, Progress, fieldClass } from './ui';
 
 const SeriesCard: React.FC<{ project: Project }> = ({ project }) => (
   <Link to={`/project/${project.id}`} className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
     <Cover title={project.title} url={project.cover} className="transition group-hover:-translate-y-1 group-hover:brightness-110 motion-reduce:transform-none" />
-    <p className="mt-2 truncate text-sm font-medium text-white">{project.title}</p>
-    <p className="text-xs text-zinc-400">
+    <p className="mt-3 truncate text-sm font-semibold text-white">{project.title}</p>
+    <p className="mt-0.5 text-xs text-zinc-400">
       {project.chapters} {project.chapters === 1 ? 'chapter' : 'chapters'}
     </p>
   </Link>
@@ -52,6 +52,55 @@ const NewSeriesDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   );
 };
 
+type Waiting = { project: Project; chapter: Chapter };
+
+/** Chapters that are translated and still have lines no person has checked, fewest left first. */
+const WaitingForYou: React.FC<{ projects: Project[] }> = ({ projects }) => {
+  const [rows, setRows] = useState<Waiting[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    Promise.all(projects.map(async (project) =>
+      (await api.getProjectChapters(project.title)).map((chapter) => ({ project, chapter }))))
+      .then((lists) => {
+        if (!live) return;
+        const open = lists.flat().filter(({ chapter }) => chapter.status === 'In Progress' && chapter.bubbles > (chapter.reviewedCount ?? 0));
+        open.sort((a, b) => (a.chapter.bubbles - (a.chapter.reviewedCount ?? 0)) - (b.chapter.bubbles - (b.chapter.reviewedCount ?? 0)));
+        setRows(open);
+      })
+      .catch(() => live && setRows([]));
+    return () => { live = false; };
+  }, [projects]);
+
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section aria-labelledby="waiting" className="mb-12">
+      <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h2 id="waiting" className="text-lg font-semibold text-white">Waiting for you</h2>
+        <Link to="/review-queue" className="text-sm font-medium text-primary hover:underline">Open review queue</Link>
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.slice(0, 3).map(({ project, chapter }) => {
+          const done = chapter.reviewedCount ?? 0;
+          return (
+            <li key={chapter.id} className="flex gap-4 rounded-md border-2 border-white bg-zinc-900 p-4 shadow-[5px_5px_0_var(--color-primary)]">
+              <div className="w-16 shrink-0"><Cover title={project.title} url={project.cover} /></div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <p className="truncate text-xs text-zinc-400">{project.title}</p>
+                <h3 className="text-base font-semibold text-white">Chapter {chapter.number}</h3>
+                <p className="text-xs text-zinc-400">{done} of {chapter.bubbles} lines checked</p>
+                <Progress done={done} total={chapter.bubbles} label={`Lines checked in ${project.title}, chapter ${chapter.number}`} />
+                <Link to={`/review/${chapter.id}`} className="mt-1 inline-flex items-center gap-1 self-start text-sm font-semibold text-primary hover:underline">
+                  Continue review <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+};
+
 export const Dashboard: React.FC = () => {
   const { projects, isLoading, loadError, loadProjects } = useStore();
   const [query, setQuery] = useState('');
@@ -66,9 +115,15 @@ export const Dashboard: React.FC = () => {
 
   return (
     <Page wide>
-      <PageHeader title="Library" action={projects.length > 0 ? newSeries : undefined} />
+      <PageHeader title="Library"
+        subtitle={projects.length > 0 ? `${projects.length} series in your studio.` : undefined}
+        action={projects.length > 0 ? newSeries : undefined} />
 
-      {projects.length > 8 && (
+      {projects.length > 0 && !loadError && <WaitingForYou projects={projects} />}
+
+      {projects.length > 0 && <h2 className="mb-4 text-lg font-semibold text-white">All series</h2>}
+
+      {projects.length > 6 && (
         <div className="relative mb-6 max-w-xs">
           <Search size={15} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
           <input type="search" aria-label="Search series" placeholder="Search series" value={query}
@@ -86,7 +141,7 @@ export const Dashboard: React.FC = () => {
       ) : shown.length === 0 ? (
         <EmptyState title={`No series match “${query}”`} />
       ) : (
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
           {shown.map((p) => <SeriesCard key={p.id} project={p} />)}
         </div>
       )}

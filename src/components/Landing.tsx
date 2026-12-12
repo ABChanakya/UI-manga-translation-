@@ -57,7 +57,7 @@ const WaitlistForm: React.FC<{ id: string; large?: boolean }> = ({ id, large }) 
         />
         <button
           type="submit" disabled={state === 'busy'}
-          className={`inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 ${large ? 'py-3' : 'py-2.5 text-sm'}`}
+          className={`inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 font-semibold text-on-primary transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60 ${large ? 'py-3' : 'py-2.5 text-sm'}`}
         >
           {state === 'busy' ? 'Joining…' : 'Join the waitlist'}
           <ArrowRight size={16} aria-hidden="true" />
@@ -84,7 +84,7 @@ const Header: React.FC = () => (
       </nav>
       <div className="ml-auto flex items-center gap-3">
         <Link to="/login" className="text-sm text-zinc-300 hover:text-white">Log in</Link>
-        <a href="#waitlist" className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-white hover:brightness-110">
+        <a href="#waitlist" className="rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-on-primary hover:brightness-110">
           Join the waitlist
         </a>
       </div>
@@ -136,7 +136,7 @@ const Hero: React.FC = () => {
           style={{ translate: 'calc(var(--mx) * 14px + 2rem) calc(var(--my) * 10px + 1rem)' }}
         >
           <img src={`${IMG}/p13-en.webp`} alt="The same page translated and lettered by Utsushi Manga" className="h-full w-full object-cover" />
-          <figcaption className="absolute right-2 top-2 rounded bg-primary px-2 py-0.5 text-xs font-semibold text-white">Utsushi Manga</figcaption>
+          <figcaption className="absolute right-2 top-2 rounded bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary">Utsushi Manga</figcaption>
         </figure>
       </div>
     </section>
@@ -249,7 +249,7 @@ const ScrollTranslate: React.FC = () => {
                 const on = i === step;
                 return (
                   <li key={s.title} className={`gap-4 transition-opacity duration-300 ${on ? 'flex opacity-100' : 'hidden opacity-35 md:flex'}`} aria-current={on ? 'step' : undefined}>
-                    <span className={`mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full ${on ? 'bg-primary text-white' : 'bg-zinc-800 text-zinc-400'}`}>
+                    <span className={`mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-full ${on ? 'bg-primary text-on-primary' : 'bg-zinc-800 text-zinc-400'}`}>
                       <Icon size={17} aria-hidden="true" />
                     </span>
                     <div>

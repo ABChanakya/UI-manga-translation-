@@ -1,7 +1,8 @@
 /** Shared building blocks, so every Studio screen looks and behaves the same. */
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Moon, Sun } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useTheme } from '../lib/theme';
 
 export const Page: React.FC<{ children: React.ReactNode; wide?: boolean }> = ({ children, wide }) => (
   <main className={cn('mx-auto w-full flex-1 px-8 py-8', wide ? 'max-w-7xl' : 'max-w-5xl')}>{children}</main>
@@ -55,10 +56,10 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const BUTTON = {
-  primary: 'bg-primary text-white hover:brightness-110',
+  primary: 'bg-primary text-on-primary hover:brightness-110',
   secondary: 'border border-zinc-700 bg-zinc-800/70 text-zinc-100 hover:bg-zinc-700',
   ghost: 'text-zinc-400 hover:bg-zinc-800 hover:text-white',
-  danger: 'bg-red-600 text-white hover:bg-red-500',
+  danger: 'bg-red-600 text-on-primary hover:bg-red-500',
 };
 
 export const buttonClass = (variant: keyof typeof BUTTON = 'secondary') => cn(
@@ -92,6 +93,7 @@ export const Loading: React.FC<{ label?: string }> = ({ label = 'Loading…' }) 
 const BADGE = {
   neutral: 'bg-zinc-800 text-zinc-300',
   active: 'bg-amber-500/15 text-amber-300',
+  review: 'bg-sky-500/15 text-sky-300',
   good: 'bg-emerald-500/15 text-emerald-300',
 };
 
@@ -117,3 +119,27 @@ export const Dialog: React.FC<{ title: string; onClose: () => void; children: Re
 };
 
 export const fieldClass = 'mt-1.5 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-primary focus:ring-1 focus:ring-primary';
+
+/** The mark: the 写 seal and the name. Pass `seal` alone where space is tight. */
+export const Logo: React.FC<{ size?: 'md' | 'lg'; seal?: boolean; className?: string }> = ({ size = 'md', seal, className }) => (
+  <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span aria-hidden="true" className={cn('grid shrink-0 place-items-center rounded-md bg-primary font-jp font-bold leading-none text-on-primary',
+      size === 'lg' ? 'h-10 w-10 text-2xl' : 'h-8 w-8 text-lg')}>写</span>
+    {seal ? <span className="sr-only">Utsushi Manga</span> : (
+      <span className={cn('font-condensed font-semibold tracking-wide text-white', size === 'lg' ? 'text-2xl' : 'text-xl')}>Utsushi</span>
+    )}
+  </span>
+);
+
+/** Switches between light and dark mode; the choice is kept in this browser. */
+export const ThemeToggle: React.FC<{ className?: string; withLabel?: boolean }> = ({ className, withLabel }) => {
+  const [theme, setTheme] = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const Icon = theme === 'dark' ? Sun : Moon;
+  return (
+    <button type="button" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}
+      className={cn('inline-flex items-center gap-2 rounded-md p-2 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-white', className)}>
+      <Icon size={16} aria-hidden="true" />{withLabel && <span>{next === 'light' ? 'Light mode' : 'Dark mode'}</span>}
+    </button>
+  );
+};

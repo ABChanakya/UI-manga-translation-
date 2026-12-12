@@ -140,7 +140,7 @@ const AppShell: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-[#e8283c]/30 selection:text-white flex">
+    <div className="min-h-screen bg-surface-container-lowest text-on-surface selection:bg-primary/30 selection:text-white flex">
       {!focused && <Sidebar />}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <AppGate>
@@ -149,7 +149,8 @@ const AppShell: React.FC = () => {
           <Route element={<RequireStudio />}>
             <Route path="/" element={<PageWrapper><Dashboard /></PageWrapper>} />
             <Route path="/project/:id" element={<PageWrapper><ProjectView /></PageWrapper>} />
-            <Route path="/review/:id" element={<PageWrapper><ReviewView /></PageWrapper>} />
+            {/* The page editor stays dark in both modes, so lettering is judged against the art, not the chrome. */}
+            <Route path="/review/:id" element={<PageWrapper><div data-theme="dark" className="flex min-h-screen flex-1 flex-col bg-surface-container-lowest text-on-surface"><ReviewView /></div></PageWrapper>} />
             <Route path="/glossary" element={<PageWrapper><GlossaryView /></PageWrapper>} />
             <Route path="/kanban" element={<PageWrapper><KanbanView /></PageWrapper>} />
             <Route path="/review-queue" element={<PageWrapper><ReviewQueueView /></PageWrapper>} />

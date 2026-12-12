@@ -35,7 +35,7 @@ export const ConfirmationModal: React.FC = () => {
               }}
               className="px-6 py-2 text-xs font-bold text-on-surface-variant hover:bg-surface-container-high transition-colors"
             >
-              {modal.cancelLabel || 'CANCEL'}
+              {modal.cancelLabel || 'Cancel'}
             </button>
             <button
               onClick={() => {

@@ -1074,7 +1074,7 @@ export const ReviewView: React.FC = () => {
             {pages.map((p, i) => (
               <button key={p.id} type="button" aria-current={i === pageIndex ? 'page' : undefined} onClick={() => goTo(i)}
                 className={cn('relative h-9 w-9 shrink-0 rounded-md text-sm',
-                  i === pageIndex ? 'bg-primary text-white' : 'bg-zinc-900 text-zinc-400 hover:text-white')}>
+                  i === pageIndex ? 'bg-primary text-on-primary' : 'bg-zinc-900 text-zinc-400 hover:text-white')}>
                 {p.page_num}
                 {p.status === 'reviewed' && <Check size={11} className="absolute right-0.5 top-0.5" aria-label="done" />}
               </button>
